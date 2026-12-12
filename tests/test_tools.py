@@ -93,3 +93,94 @@ def test_screen_toxicology_alerts_high_risk():
     assert tox.cyp_inhibition_clean is False
     assert tox.rule_of_two_risk is True
     assert len(tox.identified_liabilities) >= 4
+
+
+from jak2_adk.workflow import JAK2ScreeningOrchestrator
+
+
+def _clean_lead_kwargs():
+    return dict(
+        candidate_id="CLEAN-LEAD",
+        mw=410.0,
+        clogp=2.2,
+        tpsa=84.0,
+        hbd=2,
+        hba=5,
+        rot_bonds=4,
+        heavy_atom_count=30,
+        jak2_ic50_nm=5.0,
+        jak1_ic50_nm=300.0,
+        jak3_ic50_nm=500.0,
+        tyk2_ic50_nm=120.0,
+        cellular_pstat5_ic50_nm=35.0,
+        hlm_half_life_min=65.0,
+        solubility_ug_ml=55.0,
+        cyp3a4_ic50_um=25.0,
+        cyp2d6_ic50_um=20.0,
+        cyp2c9_ic50_um=18.0,
+        herg_ic50_um=25.0,
+        reactive_metabolite_risk=False,
+        hepatotoxicity_alert=False,
+        pains_alert=False,
+    )
+
+
+def test_herg_veto_overrides_high_mpo():
+    kwargs = _clean_lead_kwargs()
+    kwargs["herg_ic50_um"] = 3.0  # < 10.0 uM threshold despite stellar potency/selectivity
+    report = JAK2ScreeningOrchestrator().evaluate_candidate(CandidateInput(**kwargs))
+    assert report.verdict == DecisionVerdict.REJECT
+    assert any("hERG Veto" in f for f in report.gate_failures)
+
+
+def test_cyp_and_pains_block_advance_with_hold():
+    cyp_kwargs = _clean_lead_kwargs()
+    cyp_kwargs["cyp3a4_ic50_um"] = 4.0  # < 10.0 uM
+    cyp_report = JAK2ScreeningOrchestrator().evaluate_candidate(CandidateInput(**cyp_kwargs))
+    assert cyp_report.verdict == DecisionVerdict.HOLD
+    assert any("CYP Inhibition Gate" in f for f in cyp_report.gate_failures)
+
+    pains_kwargs = _clean_lead_kwargs()
+    pains_kwargs["pains_alert"] = True
+    pains_report = JAK2ScreeningOrchestrator().evaluate_candidate(CandidateInput(**pains_kwargs))
+    assert pains_report.verdict == DecisionVerdict.HOLD
+    assert any("PAINS Alert" in f for f in pains_report.gate_failures)
+
+
+@pytest.mark.parametrize(
+    "field,val,expected_gate",
+    [
+        ("tpsa", 45.0, "TPSA Gate"),
+        ("tpsa", 135.0, "TPSA Gate"),
+        ("hbd", 4, "HBD Gate"),
+        ("hba", 8, "HBA Gate"),
+        ("rot_bonds", 9, "Rotatable Bonds Gate"),
+    ],
+)
+def test_physchem_limits_enforced(field, val, expected_gate):
+    kwargs = _clean_lead_kwargs()
+    kwargs[field] = val
+    report = JAK2ScreeningOrchestrator().evaluate_candidate(CandidateInput(**kwargs))
+    assert report.verdict != DecisionVerdict.ADVANCE
+    assert any(expected_gate == gc.gate_name for gc in report.gate_checks)
+
+
+def test_missing_critical_inputs_produce_hold_insufficient_data():
+    kwargs = _clean_lead_kwargs()
+    kwargs["herg_ic50_um"] = None
+    report = JAK2ScreeningOrchestrator().evaluate_candidate(CandidateInput(**kwargs))
+    assert report.verdict == DecisionVerdict.HOLD
+    assert "herg_ic50_um" in report.missing_critical_inputs
+    assert any("INSUFFICIENT_DATA" in f for f in report.gate_failures)
+
+
+def test_mpo_potency_monotonicity():
+    orch = JAK2ScreeningOrchestrator()
+    strong = _clean_lead_kwargs()
+    strong["jak2_ic50_nm"] = 4.0
+    weaker = _clean_lead_kwargs()
+    weaker["jak2_ic50_nm"] = 25.0
+    r_strong = orch.evaluate_candidate(CandidateInput(**strong))
+    r_weaker = orch.evaluate_candidate(CandidateInput(**weaker))
+    assert r_strong.mpo_scores.potency_score >= r_weaker.mpo_scores.potency_score
+    assert r_strong.composite_mpo >= r_weaker.composite_mpo

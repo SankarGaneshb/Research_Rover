@@ -22,7 +22,9 @@
     "herg_ic50_um": 22.0,
     "reactive_metabolite_risk": false,
     "hepatotoxicity_alert": false,
-    "pains_alert": false
+    "pains_alert": false,
+    "is_illustrative": true,
+    "dataset_version": "demo-illustrative-v1"
   },
   {
     "candidate_id": "JAK2-GREASY-TRAP-002",
@@ -47,7 +49,9 @@
     "herg_ic50_um": 3.4,
     "reactive_metabolite_risk": false,
     "hepatotoxicity_alert": false,
-    "pains_alert": false
+    "pains_alert": false,
+    "is_illustrative": true,
+    "dataset_version": "demo-illustrative-v1"
   },
   {
     "candidate_id": "JAK2-TOX-ALERT-003",
@@ -72,6 +76,8 @@
     "herg_ic50_um": 18.0,
     "reactive_metabolite_risk": true,
     "hepatotoxicity_alert": true,
-    "pains_alert": false
+    "pains_alert": false,
+    "is_illustrative": true,
+    "dataset_version": "demo-illustrative-v1"
   }
 ]

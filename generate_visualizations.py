@@ -8,7 +8,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
-ARTIFACTS_DIR = r"C:\Users\bsank\.gemini\antigravity\brain\fda1237b-d0ff-46d9-abfb-f32a59a18689"
+ARTIFACTS_DIR = os.environ.get(
+    "RESEARCH_ROVER_CHARTS_DIR",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "JAK2_Presentation_Pack", "visual_charts"),
+)
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
 # Set high-quality styling
@@ -40,7 +43,7 @@ def plot_radar_comparison():
     plt.ylim(0, 1.1)
 
     # Lead Candidate
-    ax.plot(angles, lead_scores, linewidth=2.5, linestyle='solid', color='#10b981', label='JAK2-LEAD-001 (Advance [GO])')
+    ax.plot(angles, lead_scores, linewidth=2.5, linestyle='solid', color='#10b981', label='JAK2-LEAD-001 (Illustrative — Hold Pending Provenance)')
     ax.fill(angles, lead_scores, color='#10b981', alpha=0.25)
 
     # Greasy Trap
@@ -82,7 +85,7 @@ def plot_sweetspot_quadrant():
     # Plot Candidates
     # LEAD-001: clogP=2.3, jak2_ic50=6.2 nM -> pIC50 = 8.21
     ax.scatter(2.3, 8.21, s=260, color='#10b981', edgecolor='#064e3b', linewidth=2.5, zorder=5)
-    ax.annotate("JAK2-LEAD-001\n(cLogP: 2.3, IC50: 6.2 nM)\n[ADVANCE TO ANIMAL PK]",
+    ax.annotate("JAK2-LEAD-001\n(cLogP: 2.3, IC50: 6.2 nM)\n[ILLUSTRATIVE DEMO — TRIAGE HOLD]",
                 xy=(2.3, 8.21), xytext=(2.45, 8.45),
                 arrowprops=dict(arrowstyle="->", color='#064e3b', lw=1.5),
                 fontsize=9.5, weight='bold', color='#064e3b',
@@ -131,7 +134,7 @@ def plot_selectivity_comparison():
     greasy_ic50s = [4.1, 35.0, 52.0, 18.0]
     tox_ic50s = [12.0, 420.0, 680.0, 140.0]
 
-    rects1 = ax.bar(x - width, lead_ic50s, width, label='JAK2-LEAD-001 (Advance [GO])', color='#10b981', edgecolor='#064e3b')
+    rects1 = ax.bar(x - width, lead_ic50s, width, label='JAK2-LEAD-001 (Illustrative Demo)', color='#10b981', edgecolor='#064e3b')
     rects2 = ax.bar(x, greasy_ic50s, width, label='JAK2-GREASY-002 (Pan-JAK Risk [STOP])', color='#f59e0b', edgecolor='#78350f')
     rects3 = ax.bar(x + width, tox_ic50s, width, label='JAK2-TOX-003 (Selective but Toxic [STOP])', color='#ef4444', edgecolor='#7f1d1d')
 
@@ -186,7 +189,7 @@ def plot_screening_funnel():
     ax.set_yticklabels([s[0] for s in stages], fontsize=10.5, weight='bold')
     ax.invert_yaxis()
     ax.set_xlabel('Active Molecule Candidates Remaining', fontsize=11, weight='bold')
-    ax.set_title('Stage-Gate Attrition Funnel: Eliminating Failure Early', fontsize=13, weight='bold', pad=15)
+    ax.set_title('Conceptual Stage-Gate Funnel (Hypothetical Illustration)', fontsize=13, weight='bold', pad=15)
     ax.set_xlim(0, 115)
 
     for bar, stage in zip(bars, stages):

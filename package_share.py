@@ -5,8 +5,8 @@ import base64
 import zipfile
 from pathlib import Path
 
-BRAIN_DIR = Path(r"C:\Users\bsank\.gemini\antigravity\brain\fda1237b-d0ff-46d9-abfb-f32a59a18689")
-ROVER_DIR = Path(r"C:\Users\bsank\Research_Rover")
+ROVER_DIR = Path(__file__).resolve().parent
+BRAIN_DIR = Path(os.environ.get("RESEARCH_ROVER_CHARTS_DIR", ROVER_DIR / "JAK2_Presentation_Pack" / "visual_charts"))
 
 # 1. Base64-encode the 4 images
 img_names = [
@@ -122,34 +122,34 @@ html_template = f"""<!DOCTYPE html>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
         <div>
-          <span class="badge badge-blue">Executive Decision Briefing</span>
+          <span class="badge badge-blue">Illustrative Research Triage Demo</span>
           <h1 style="font-size:26px; font-weight:800; margin-top:8px;">JAK2 Kinase Inhibitor Portfolio Triage</h1>
           <p style="color:#94a3b8; font-size:14px; margin-top:4px;">
-            Target Product Profile (TPP) & Multi-Agent Screening Funnel Orchestrated via Google ADK
+            Target Product Profile (TPP) &amp; Multi-Agent Screening Cascade (Synthetic Demo — Requires Expert Review &amp; Experimental Confirmation)
           </p>
         </div>
         <div style="text-align:right;">
           <div style="font-size:12px; color:#94a3b8;">Target Indication</div>
-          <div style="font-weight:700; color:#34d399;">MPN Oncology (JAK2 Selective)</div>
+          <div style="font-weight:700; color:#34d399;">MPN Oncology (JAK2 Selective — Prototype)</div>
         </div>
       </div>
 
       <div class="grid-4" style="margin-top:20px;">
         <div class="kpi">
-          <div class="kpi-title">Compounds Screened</div>
-          <div class="kpi-val">3 Analogs</div>
+          <div class="kpi-title">Demo Analogs</div>
+          <div class="kpi-val">3 Illustrative</div>
         </div>
         <div class="kpi">
-          <div class="kpi-title">In Vivo Pass Rate</div>
-          <div class="kpi-val" style="color:#34d399;">33.3% (1/3)</div>
+          <div class="kpi-title">Provenance Status</div>
+          <div class="kpi-val" style="color:#fbbf24;">Synthetic / Hold</div>
         </div>
         <div class="kpi">
-          <div class="kpi-title">Top MPO Score</div>
-          <div class="kpi-val" style="color:#60a5fa;">0.998 / 1.0</div>
+          <div class="kpi-title">Top Demo MPO</div>
+          <div class="kpi-val" style="color:#60a5fa;">Illustrative</div>
         </div>
         <div class="kpi">
-          <div class="kpi-title">Animal Trials Saved</div>
-          <div class="kpi-val" style="color:#f87171;">~$1.2M Saved</div>
+          <div class="kpi-title">Decision Scope</div>
+          <div class="kpi-val" style="color:#f87171;">Triage Only</div>
         </div>
       </div>
     </div>
@@ -181,8 +181,8 @@ html_template = f"""<!DOCTYPE html>
         </div>
 
         <div>
-          <h3 style="font-size:15px; font-weight:700; margin-bottom:4px;">4. Stage-Gate Attrition Funnel</h3>
-          <p style="font-size:12px; color:#94a3b8;">Filters out 99% of flawed candidates prior to committing capital to animal PK.</p>
+          <h3 style="font-size:15px; font-weight:700; margin-bottom:4px;">4. Conceptual Stage-Gate Funnel (Hypothetical)</h3>
+          <p style="font-size:12px; color:#94a3b8;">Illustrative conceptual triage cascade; not observed experimental attrition or in vivo authorization.</p>
           <div class="img-box"><img src="{imgs['screening_attrition_funnel.png']}" alt="Attrition Funnel"></div>
         </div>
       </div>
@@ -206,31 +206,31 @@ html_template = f"""<!DOCTYPE html>
           </thead>
           <tbody>
             <tr>
-              <td><strong>JAK2-LEAD-001</strong><br><span style="color:#34d399; font-size:12px;">The Balanced Winner</span></td>
-              <td><strong>6.2 nM</strong> (High)</td>
-              <td><strong>45x - 73x</strong> (Safe)</td>
-              <td>2.3 (Low Grease)</td>
-              <td><span class="badge badge-green">CLEAN</span></td>
-              <td><strong>0.998</strong></td>
-              <td><span class="badge badge-green">ADVANCE TO ANIMAL PK</span></td>
+              <td><strong>JAK2-LEAD-001</strong><br><span style="color:#fbbf24; font-size:12px;">Illustrative Demo (No Assay Provenance)</span></td>
+              <td><strong>6.2 nM</strong> (Demo)</td>
+              <td><strong>45x - 73x</strong> (Demo)</td>
+              <td>2.3 (Balanced)</td>
+              <td><span class="badge badge-green">DEMO CLEAN</span></td>
+              <td><strong>0.999</strong></td>
+              <td><span class="badge badge-amber">HOLD (ILLUSTRATIVE DEMO)</span></td>
             </tr>
             <tr>
-              <td><strong>JAK2-GREASY-002</strong><br><span style="color:#fbbf24; font-size:12px;">The Greasy Trap</span></td>
-              <td>4.1 nM (Potent)</td>
+              <td><strong>JAK2-GREASY-TRAP-002</strong><br><span style="color:#fbbf24; font-size:12px;">Lipophilicity Trap Demo</span></td>
+              <td>4.1 nM (Demo)</td>
               <td>8.5x (Pan-JAK Hit)</td>
-              <td>4.6 (Extreme Grease)</td>
-              <td><span class="badge badge-rose">CYP & hERG Liability</span></td>
-              <td>0.407</td>
-              <td><span class="badge badge-rose">REJECT (Greasy Trap)</span></td>
+              <td>4.6 (Lipophilic Trap)</td>
+              <td><span class="badge badge-rose">CYP &amp; hERG Veto</span></td>
+              <td>0.456</td>
+              <td><span class="badge badge-rose">REJECT (Critical Liability)</span></td>
             </tr>
             <tr>
-              <td><strong>JAK2-TOX-003</strong><br><span style="color:#f87171; font-size:12px;">The Hidden Poison Pill</span></td>
-              <td>12.0 nM (Potent)</td>
-              <td>35x - 56x (Selective)</td>
+              <td><strong>JAK2-TOX-ALERT-003</strong><br><span style="color:#f87171; font-size:12px;">Reactive / DILI Alert Demo</span></td>
+              <td>12.0 nM (Demo)</td>
+              <td>35x - 56x (Demo)</td>
               <td>2.8 (Balanced)</td>
-              <td><span class="badge badge-rose">FATAL: Liver Adducts</span></td>
-              <td>0.780</td>
-              <td><span class="badge badge-rose">SAFETY VETO</span></td>
+              <td><span class="badge badge-rose">DILI / GSH Alert</span></td>
+              <td>0.796</td>
+              <td><span class="badge badge-rose">REJECT (Safety Veto)</span></td>
             </tr>
           </tbody>
         </table>
@@ -238,7 +238,7 @@ html_template = f"""<!DOCTYPE html>
     </div>
 
     <div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:20px;">
-      Generated by Google Agent Development Kit (ADK) Multi-Agent Kinase Optimization System.
+      Prototype decision-support triage output generated by Research_Rover (Google ADK). Illustrative demo only — requires expert medicinal-chemistry review and experimental confirmation; not an authorization for animal or clinical studies.
     </div>
 
   </div>

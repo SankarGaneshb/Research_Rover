@@ -6,12 +6,25 @@ import sys
 from pathlib import Path
 from typing import List
 
-from .models import CandidateInput
+from .models import CRITICAL_INPUT_FIELDS, CandidateInput, EvidenceStatus, MeasurementProvenance
 from .workflow import JAK2ScreeningOrchestrator
 
 
-def run_demo() -> None:
-    """Run built-in benchmark candidates demonstrating the 3 key gate outcomes."""
+def _illustrative_provenance() -> dict[str, MeasurementProvenance]:
+    return {
+        fname: MeasurementProvenance(
+            source_id="DEMO-ILLUSTRATIVE-SET-v1",
+            assay_protocol="Synthetic benchmark illustration (non-experimental)",
+            units="mixed",
+            status=EvidenceStatus.ILLUSTRATIVE,
+        )
+        for fname in CRITICAL_INPUT_FIELDS
+    }
+
+
+def run_demo(mode: str = "deterministic") -> None:
+    """Run built-in illustrative benchmark candidates demonstrating gate outcomes."""
+    demo_prov = _illustrative_provenance()
     demo_candidates = [
         CandidateInput(
             candidate_id="JAK2-LEAD-001",
@@ -36,7 +49,10 @@ def run_demo() -> None:
             herg_ic50_um=22.0,
             reactive_metabolite_risk=False,
             hepatotoxicity_alert=False,
-            pains_alert=False
+            pains_alert=False,
+            is_illustrative=True,
+            dataset_version="demo-illustrative-v1",
+            provenance=demo_prov,
         ),
         CandidateInput(
             candidate_id="JAK2-GREASY-TRAP-002",
@@ -61,7 +77,10 @@ def run_demo() -> None:
             herg_ic50_um=3.4,
             reactive_metabolite_risk=False,
             hepatotoxicity_alert=False,
-            pains_alert=False
+            pains_alert=False,
+            is_illustrative=True,
+            dataset_version="demo-illustrative-v1",
+            provenance=demo_prov,
         ),
         CandidateInput(
             candidate_id="JAK2-TOX-ALERT-003",
@@ -86,20 +105,25 @@ def run_demo() -> None:
             herg_ic50_um=18.0,
             reactive_metabolite_risk=True,
             hepatotoxicity_alert=True,
-            pains_alert=False
+            pains_alert=False,
+            is_illustrative=True,
+            dataset_version="demo-illustrative-v1",
+            provenance=demo_prov,
         ),
     ]
 
     orchestrator = JAK2ScreeningOrchestrator()
-    reports = orchestrator.evaluate_batch(demo_candidates)
+    reports = orchestrator.evaluate_batch(demo_candidates, mode=mode)
 
     print("\n" + "=" * 70)
-    print("JAK2 MULTI-AGENT SCREENING CASCADE & TPP EVALUATION (GOOGLE ADK)")
+    print("JAK2 MULTI-AGENT SCREENING CASCADE & TPP EVALUATION")
+    print("[ILLUSTRATIVE SYNTHETIC DEMO - RESEARCH TRIAGE ONLY]")
+    print("Not experimental evidence; requires expert review before any lab/in-vivo work.")
     print("=" * 70 + "\n")
 
     for r in reports:
         print(f"Candidate: {r.candidate_id:<24} | Verdict: {r.verdict.value:<26} | MPO: {r.composite_mpo:.3f}")
-        print(f"  LipE: {r.efficiency.lipe} | LE: {r.efficiency.le} | DILI Tier: {r.toxicology.dili_risk_level}")
+        print(f"  Evidence: {r.evidence_coverage} | LipE: {r.efficiency.lipe} | LE: {r.efficiency.le} | DILI: {r.toxicology.dili_risk_level}")
         if r.gate_failures:
             print(f"  Gate Flags: {'; '.join(r.gate_failures)}")
         print("-" * 70)
@@ -120,25 +144,32 @@ def main() -> None:
     parser.add_argument("--input", type=str, help="Path to input JSON file containing candidates")
     parser.add_argument("--output", type=str, help="Path to save evaluation results (JSON or Markdown)")
     parser.add_argument("--format", choices=["json", "md"], default="md", help="Output format (default: md)")
-    parser.add_argument("--check-adk", action="store_true", help="Check Google ADK SequentialAgent initialization")
+    parser.add_argument(
+        "--mode",
+        choices=["deterministic", "adk"],
+        default="deterministic",
+        help="Execution mode: direct Python ('deterministic') or Google ADK Runner ('adk')",
+    )
+    parser.add_argument("--check-adk", action="store_true", help="Check Google ADK workflow & readiness diagnostics")
 
     args = parser.parse_args()
 
     orchestrator = JAK2ScreeningOrchestrator()
 
     if args.check_adk:
-        adk_agent = orchestrator.build_adk_sequential_agent()
-        if adk_agent:
-            print(f"[OK] Successfully initialized Google ADK agent: {adk_agent.name}")
-            print(f"     Sub-agents count: {len(adk_agent.sub_agents)}")
-            for sub in adk_agent.sub_agents:
-                print(f"     - Sub-agent: {sub.name}")
-        else:
-            print("[WARN] Google ADK SequentialAgent could not be initialized.")
+        readiness = orchestrator.check_adk_readiness()
+        print("Google ADK Readiness Diagnostics:")
+        print(f"  - Import OK:           {readiness.import_ok}")
+        print(f"  - Construction OK:     {readiness.construction_ok} ({readiness.workflow_name})")
+        print(f"  - Tools Registered OK: {readiness.tools_registered_ok} ({', '.join(readiness.registered_tools)})")
+        print(f"  - Execution Ready:     {readiness.execution_ready}")
+        print(f"  - Live LLM Configured: {readiness.live_llm_configured}")
+        for diag in readiness.diagnostics:
+            print(f"  - Note: {diag}")
         return
 
     if args.demo or not args.input:
-        run_demo()
+        run_demo(mode=args.mode)
         return
 
     input_path = Path(args.input)
@@ -157,7 +188,7 @@ def main() -> None:
         print("Error: Input must be a JSON object or array of objects.", file=sys.stderr)
         sys.exit(1)
 
-    reports = orchestrator.evaluate_batch(candidates)
+    reports = orchestrator.evaluate_batch(candidates, mode=args.mode)
 
     if args.output:
         out_path = Path(args.output)

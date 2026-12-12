@@ -2,9 +2,12 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Google ADK 2.12+](https://img.shields.io/badge/Google%20ADK-2.12+-4285F4.svg)](https://adk.dev)
-[![Tests Passing](https://img.shields.io/badge/tests-12%20passed-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-pytest-blue.svg)](tests/)
 
-An automated, multi-agent Target Product Profile (TPP) and Screening Cascade system for optimizing a **JAK2 kinase inhibitor** hit molecule. Built natively on **Google Agent Development Kit (`google-adk`)**, the system coordinates specialized AI agents and deterministic calculation engines to triage candidate molecules across physicochemical fit, kinase selectivity, in vitro ADMET, and drug-induced liver injury (DILI) avoidance.
+A **prototype decision-support and research triage tool** for evaluating **JAK2 kinase inhibitor** candidates against a Target Product Profile (TPP) and four-tier screening cascade. Built on **Google Agent Development Kit (`google-adk`)** and deterministic Python scoring engines, it triages candidate records across physicochemical fit, kinase selectivity, in vitro ADMET, and drug-induced liver injury (DILI) flags.
+
+> [!NOTE]
+> **Research Triage Only:** This repository is a prototype decision-support tool, not a validated predictive model. Outputs require expert medicinal-chemistry review and experimental confirmation—never treating illustrative demo data or unverified predictions as authorization for animal (*in vivo*) or clinical decisions.
 
 ---
 
@@ -13,31 +16,29 @@ An automated, multi-agent Target Product Profile (TPP) and Screening Cascade sys
 2. [Quick Start (3-Minute Setup)](#quick-start-3-minute-setup)
 3. [System Architecture](#system-architecture)
 4. [Target Product Profile (TPP) Configuration](#target-product-profile-tpp-configuration)
-5. [How Research Associates Can Modify Thresholds](#how-research-associates-can-modify-thresholds)
-6. [How IT Teams Can Deploy and Integrate](#how-it-teams-can-deploy-and-integrate)
-7. [Running Tests and Verification](#running-tests-and-verification)
-8. [Generating Presentation Packs for Management](#generating-presentation-packs-for-management)
+5. [Team Guides & Documentation Links](#team-guides--documentation-links)
+6. [Presentation Pack for Senior Management](#presentation-pack-for-senior-management)
 
 ---
 
 ## Executive Summary for Leadership
 
-Early drug discovery campaigns often fail because molecules with high test-tube potency turn out to be greasy, non-selective, or toxic to liver cells. This system prevents wasted in vivo animal testing by applying a **Four-Tier Stage-Gate Funnel**:
+Early drug discovery campaigns often fail when molecules with high biochemical potency turn out to be lipophilic, non-selective, or carry metabolic/DILI liabilities. This prototype applies a **Four-Tier Stage-Gate Triage Cascade** to flag liabilities early (illustrative conceptual funnel below; numbers are hypothetical):
 
 ```
-[100 Hit Molecules]
+[Hypothetical Hit Pool (e.g., 100 Analogs)]
          │
-         ▼ Tier 1: PhysChem & Efficiency (Filters out greasy/insoluble compounds)
-  [38 Molecules]
+         ▼ Tier 1: PhysChem & Efficiency (Flags lipophilic/insoluble or low-LipE/LE analogs)
+[Illustrative Subset Passing Tier 1]
          │
-         ▼ Tier 2: Kinome Selectivity (Filters out pan-JAK immunosuppressive hits)
-  [14 Molecules]
+         ▼ Tier 2: Kinome Selectivity (Flags insufficient JAK1/JAK3/TYK2 selectivity windows)
+[Illustrative Subset Passing Tier 2]
          │
-         ▼ Tier 3: Liver & ADMET Safety (Filters out reactive metabolites & CYP liabilities)
-   [4 Molecules]
+         ▼ Tier 3: Liver & ADMET Safety (Enforces DILI, reactive-metabolite, hERG, CYP, PAINS gates)
+[Illustrative Subset Passing Tier 3]
          │
-         ▼ Tier 4: Multi-Parameter Optimization (MPO >= 0.75)
-   [1 Winner] ──> Advance to Animal In Vivo Studies (~$1.2M+ saved in failed trials)
+         ▼ Tier 4: Multi-Parameter Optimization (MPO >= 0.75 + verified experimental provenance)
+[Triage Candidate] ──> Prioritize for Expert Review & Experimental Confirmation
 ```
 
 ---
@@ -51,7 +52,7 @@ Early drug discovery campaigns often fail because molecules with high test-tube 
 ### 2. Environment Activation
 ```powershell
 # Navigate to project
-cd C:\Users\bsank\Research_Rover
+cd <path-to-Research_Rover>
 
 # Activate virtual environment
 .venv\Scripts\Activate.ps1
@@ -67,16 +68,20 @@ python -m jak2_adk.cli --demo
 python -m jak2_adk.cli --check-adk
 ```
 
-### 5. Screen Custom Molecules (Batch Mode)
+### 5. Screen Custom Molecules (Deterministic or ADK Mode)
 ```powershell
-python -m jak2_adk.cli --input examples/candidates.json --output results.md --format md
+# Deterministic Python mode (default)
+python -m jak2_adk.cli --input examples/candidates.json --mode deterministic --output results.md --format md
+
+# Google ADK Runner mode (BaseAgent + InMemorySessionService state hand-offs)
+python -m jak2_adk.cli --input examples/candidates.json --mode adk --output results.json --format json
 ```
 
 ---
 
 ## System Architecture
 
-The pipeline pairs deterministic biophysical tools with **Google ADK Agents** arranged in a `SequentialAgent` workflow:
+The pipeline pairs deterministic biophysical tools with **Google ADK Agents** orchestrated via a non-deprecated `BaseAgent` workflow (`JAK2CascadeWorkflowAgent`, executed with `Runner` + `InMemorySessionService` and explicit `session.state` hand-offs in `--mode adk`), alongside a parity-verified `--mode deterministic` Python mode:
 
 ```
                           Candidate Data (JSON / Assay DB)
@@ -91,8 +96,8 @@ The pipeline pairs deterministic biophysical tools with **Google ADK Agents** ar
    │ PhysChemAgent │   │  KinaseAgent  │   │   ToxAgent    │    │GovernanceAgent│
    │               │   │               │   │               │    │               │
    │ • cLogP < 3.0 │   │ • JAK2 < 10nM │   │ • Zero DILI   │    │ • MPO Desir-  │
-   │ • LipE >= 5.0 │   │ • JAK1 > 30x  │   │ • No GSH trap │    │   ability     │
-   │ • LE >= 0.35  │   │ • JAK3 > 50x  │   │ • CYP clean   │    │ • Gate Veto   │
+   │ • LipE >= 4.5 │   │ • JAK1 > 30x  │   │ • No GSH trap │    │   ability     │
+   │ • LE >= 0.32  │   │ • JAK3 > 50x  │   │ • CYP clean   │    │ • Gate Veto   │
    └───────────────┘   └───────────────┘   └───────────────┘    └───────────────┘
 ```
 

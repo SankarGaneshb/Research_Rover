@@ -28,15 +28,16 @@ pip install -e .
 
 ## 2. Google ADK Multi-Agent Orchestration
 
-The pipeline is structured using Google ADK's `SequentialAgent` abstraction:
+The pipeline is structured using a non-deprecated Google ADK `BaseAgent` workflow (`JAK2CascadeWorkflowAgent`) executed via `Runner` and `InMemorySessionService` with explicit `session.state` hand-offs:
 
 ```python
-from google.adk.agents import SequentialAgent
 from jak2_adk.workflow import JAK2ScreeningOrchestrator
 
 orchestrator = JAK2ScreeningOrchestrator()
-adk_agent = orchestrator.build_adk_sequential_agent()
+readiness = orchestrator.check_adk_readiness()
+adk_agent = orchestrator.build_adk_workflow()
 
+print(f"Execution Ready: {readiness.execution_ready}")
 print(f"Agent Name: {adk_agent.name}")
 print(f"Registered Sub-agents: {[s.name for s in adk_agent.sub_agents]}")
 ```
@@ -45,7 +46,7 @@ print(f"Registered Sub-agents: {[s.name for s in adk_agent.sub_agents]}")
 1. `PhysChem_Efficiency_Specialist`: Wraps `calculate_efficiency_metrics`.
 2. `Kinase_Potency_Selectivity_Specialist`: Wraps `evaluate_selectivity_ratios`.
 3. `ADMET_DILI_Safety_Specialist`: Wraps `screen_toxicology_alerts`.
-4. `MPO_Governance_Decision_Specialist`: Wraps `compute_mpo_score`.
+4. `MPO_Governance_Decision_Specialist`: Wraps `evaluate_mpo_and_gates`.
 
 ---
 

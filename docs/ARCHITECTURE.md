@@ -16,7 +16,7 @@ The system bridges **Google Agent Development Kit (`google-adk`)** with determin
                    Google ADK Workflow Runtime
          ┌───────────────────────────────────────────────┐
          │     JAK2ScreeningOrchestrator                 │
-         │     SequentialAgent Graph Execution           │
+         │     BaseAgent Workflow + State Hand-Offs      │
          └───────┬──────────────┬──────────────┬─────────┘
                  │              │              │
                  ▼              ▼              ▼
